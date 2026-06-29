@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BreachForums · [LEAK] CyberNova Security — Internal DB + Credentials</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0c0f;
+  --bg2: #0f1014;
+  --bg3: #13141a;
+  --bg4: #1a1b23;
+  --border: #1e2030;
+  --border2: #252636;
+  --red: #e5383b;
+  --red-dim: #7a1518;
+  --red-glow: rgba(229,56,59,0.12);
+  --green: #2ecc71;
+  --green-dim: #1a7a42;
+  --amber: #f39c12;
+  --text: #c9ccd6;
+  --text2: #7b7f8e;
+  --text3: #4a4d5a;
+  --white: #eceef5;
+  --accent: #e5383b;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── SCANLINE OVERLAY ── */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── TOP ANNOUNCEMENT BAR ── */
+.announce {
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  padding: 5px 16px;
+  letter-spacing: 0.5px;
+  position: relative;
+  z-index: 10;
+}
+.announce a { color: #fff; text-decoration: underline; }
+
+/* ── HEADER ── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(11,12,15,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.logo {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.logo .b { color: var(--red); }
+.logo .f { color: var(--white); }
+.logo .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); margin: 0 4px; box-shadow: 0 0 8px var(--red); }
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+nav a {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 4px;
+  transition: all 0.15s;
+}
+nav a:hover { color: var(--white); background: var(--bg4); }
+nav a.active { color: var(--red); }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+.btn-ghost:hover { color: var(--white); border-color: var(--text3); }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: #c0302f; }
+
+/* ── LAYOUT ── */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── BREADCRUMB ── */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 16px;
+  grid-column: 1 / -1;
+}
+.breadcrumb a { color: var(--text2); text-decoration: none; }
+.breadcrumb a:hover { color: var(--red); }
+.breadcrumb .sep { color: var(--text3); }
+
+/* ── THREAD HEADER ── */
+.thread-header {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.thread-header::before {
+  content:'';
+  position:absolute;
+  left:0; top:0; bottom:0;
+  width: 3px;
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+}
+.thread-header h1 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+.thread-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 11.5px;
+  color: var(--text2);
+  margin-bottom: 12px;
+}
+.thread-meta .user { color: var(--red); font-weight: 600; }
+.thread-meta .stat { display: flex; align-items: center; gap: 4px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.tag-red { background: rgba(229,56,59,0.15); color: var(--red); border: 1px solid rgba(229,56,59,0.25); }
+.tag-gray { background: var(--bg4); color: var(--text3); border: 1px solid var(--border2); }
+.tag-amber { background: rgba(243,156,18,0.1); color: var(--amber); border: 1px solid rgba(243,156,18,0.2); }
+
+/* ── POST CARD ── */
+.post-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.post-card:hover { border-color: var(--border2); }
+.post-card.op { border-color: rgba(229,56,59,0.2); }
+
+.post-inner {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+}
+
+/* Sidebar */
+.user-panel {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  border: 2px solid;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+.avatar.red { background: rgba(229,56,59,0.1); border-color: var(--red); color: var(--red); box-shadow: 0 0 20px rgba(229,56,59,0.15); }
+.avatar.green { background: rgba(46,204,113,0.08); border-color: #2ecc71; color: #2ecc71; }
+.avatar.blue { background: rgba(52,152,219,0.08); border-color: #3498db; color: #3498db; }
+
+.uname {
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+}
+.uname.red { color: var(--red); }
+.uname.green { color: #2ecc71; }
+.uname.blue { color: #3498db; }
+
+.urank {
+  font-size: 10px;
+  color: var(--text3);
+  text-align: center;
+}
+.stars { color: var(--amber); font-size: 9px; letter-spacing: 1px; }
+
+.ustats {
+  width: 100%;
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.ustat-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  padding: 2px 0;
+  color: var(--text3);
+}
+.ustat-row .v { color: var(--text2); }
+.ustat-row .vr { color: var(--red); }
+
+/* Post body */
+.post-body {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+}
+.post-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.post-date { font-size: 11px; color: var(--text3); }
+.post-num { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+
+.post-text { color: var(--text); line-height: 1.8; flex: 1; }
+.post-text p { margin-bottom: 10px; }
+.post-text .hl { color: var(--red); font-weight: 600; }
+.post-text .ok { color: var(--green); }
+.post-text .warn { color: var(--amber); }
+
+/* Code block */
+.code-block {
+  background: #080a0e;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: #8892b0;
+  margin: 12px 0;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.8;
+  position: relative;
+}
+.code-block .cb-label {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.code-block .cm { color: #3d4a5c; }
+.code-block .ky { color: #e06c75; }
+.code-block .vl { color: #98c379; }
+.code-block .rd { color: var(--red); }
+.code-block .yw { color: var(--amber); }
+
+/* PGP block */
+.pgp-wrap {
+  background: #06090c;
+  border: 1px solid #162014;
+  border-radius: 6px;
+  padding: 14px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #2a5a35;
+  margin: 12px 0;
+  line-height: 1.7;
+  max-height: 160px;
+  overflow-y: auto;
+  white-space: pre;
+  position: relative;
+}
+.pgp-wrap .pgp-hd { color: #3a8a45; font-weight: 600; }
+.pgp-badge {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 9px;
+  color: #2a5a35;
+  background: rgba(46,204,113,0.06);
+  border: 1px solid #162014;
+  border-radius: 3px;
+  padding: 1px 6px;
+  letter-spacing: 1px;
+}
+
+/* Post actions */
+.post-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text3);
+}
+.post-actions span {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.15s;
+}
+.post-actions span:hover { color: var(--red); }
+
+/* Signature */
+.post-sig {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 11px;
+  color: var(--text3);
+  font-style: italic;
+}
+
+/* Mod notice */
+.mod-notice {
+  background: rgba(229,56,59,0.05);
+  border: 1px solid rgba(229,56,59,0.15);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 11.5px;
+  color: #7a3030;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.mod-badge {
+  background: rgba(229,56,59,0.15);
+  color: var(--red);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  letter-spacing: 0.5px;
+  margin-top: 1px;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {}
+
+.widget {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.widget-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.widget-title::after {
+  content:'';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.stat-box {
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  text-align: center;
+}
+.stat-box .n {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--white);
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1.2;
+}
+.stat-box .l { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.stat-box.red .n { color: var(--red); }
+
+.user-list { display: flex; flex-direction: column; gap: 2px; }
+.user-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.user-item:hover { background: var(--bg4); }
+.user-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.user-info .un { font-size: 12px; font-weight: 600; }
+.user-info .ur { font-size: 10px; color: var(--text3); }
+
+.related-list { display: flex; flex-direction: column; gap: 1px; }
+.related-item {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.related-item:last-child { border: none; }
+.related-item a { color: var(--text2); text-decoration: none; line-height: 1.5; display: block; }
+.related-item a:hover { color: var(--red); }
+.related-tag { font-size: 9px; font-weight: 700; color: var(--red); letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 20px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text3);
+  position: relative;
+  z-index: 1;
+}
+footer a { color: var(--text3); text-decoration: none; }
+footer a:hover { color: var(--red); }
+footer .sep { margin: 0 8px; color: var(--border2); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .page { grid-template-columns: 1fr; }
+  .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+}
+@media (max-width: 640px) {
+  .header-inner { padding: 0 14px; }
+  nav { display: none; }
+  .page { padding: 12px; }
+  .post-inner { grid-template-columns: 1fr; }
+  .user-panel { flex-direction: row; border-right: none; border-bottom: 1px solid var(--border); padding: 12px 14px; }
+  .ustats { display: none; }
+  .sidebar { grid-template-columns: 1fr; }
+  .thread-header h1 { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="announce">
+  ⚠ Mirror archive — original thread taken down 2022-09-17 following DMCA request &nbsp;|&nbsp; <a href="#">Read the notice</a>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="b">Breach</span><div class="dot"></div><span class="f">Forums</span>
+    </div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#" class="active">Leaks</a>
+      <a href="#">Cracking</a>
+      <a href="#">Tools</a>
+      <a href="#">Escrow</a>
+      <a href="#">Search</a>
+    </nav>
+    <div class="header-right">
+      <a href="#" class="btn btn-ghost">Login</a>
+      <a href="#" class="btn btn-red">Register</a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- BREADCRUMB -->
+  <div class="breadcrumb">
+    <a href="#">Home</a><span class="sep">›</span>
+    <a href="#">Leaks</a><span class="sep">›</span>
+    <a href="#">Databases</a><span class="sep">›</span>
+    <span>[LEAK] CyberNova Security — Internal DB + Credentials</span>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main>
+
+    <!-- Thread title card -->
+    <div class="thread-header">
+      <h1>[LEAK] CyberNova Security — Internal DB dump + credentials sample</h1>
+      <div class="thread-meta">
+        <span class="stat">Posted by <span class="user">k4gepro</span></span>
+        <span class="stat">📅 2022-09-14 · 03:47 UTC</span>
+        <span class="stat">👁 14,832 views</span>
+        <span class="stat">💬 23 replies</span>
+      </div>
+      <div class="tags">
+        <span class="tag tag-red">LEAK</span>
+        <span class="tag tag-red">CYBERSEC</span>
+        <span class="tag tag-amber">HIGH VALUE</span>
+        <span class="tag tag-gray">DATABASE</span>
+        <span class="tag tag-gray">CREDENTIALS</span>
+        <span class="tag tag-gray">ARCHIVED</span>
+      </div>
+    </div>
+
+    <!-- OP Post -->
+    <div class="post-card op">
+      <div class="post-inner">
+        <div class="user-panel">
+          <div class="avatar red">K</div>
+          <div class="uname red">k4gepro</div>
+          <div class="stars">★★★★☆</div>
+          <div class="urank">Elite Member</div>
+          <div class="ustats">
+            <div class="ustat-row"><span>Posts</span><span class="v">847</span></div>
+            <div class="ustat-row"><span>Joined</span><span class="v">2021-03</span></div>
+            <div class="ustat-row"><span>Threads</span><span class="v">29</span></div>
+            <div class="ustat-row"><span>Rep</span><span class="vr">+312</span></div>
+          </div>
+        </div>
+        <div class="post-body">
+          <div class="post-topbar">
+            <span class="post-date">09-14-2022 &nbsp;·&nbsp; 03:47 AM</span>
+            <span class="post-num">#1</span>
+          </div>
+          <div class="post-text">
+            <p>Dropping this before I go dark. <span class="hl">CyberNova Security</span> got hit last month — internal pentest infra, partial employee credentials, some internal tooling configs. Sharing a clean sample here. Full dump available for serious buyers through escrow only.</p>
+            <p>Was active on their network for ~3 weeks before their SOC noticed. Exfil was clean, no trace on their SIEM. They still don't know the extent of it.</p>
+
+            <div class="code-block"><span class="cb-label">SAMPLE · UNVERIFIED</span><span class="cm"># CyberNova Security — Partial DB Extract</span>
+<span class="cm"># Source : internal PostgreSQL — 10.0.12.44:5432</span>
+<span class="cm"># Date   : 2022-09-01 | DO NOT redistribute without credit</span>
+
+<span class="ky">admin@cybernova.eu</span>        : <span class="vl">$2b$12$Kx9mQvL3rTzY1pN8wHjA.OeVs4uBcZi</span>
+<span class="ky">j.martin@cybernova.eu</span>     : <span class="vl">$2b$12$3fHkL9mNpQrStUvWxYzAb.CdEfGhIjKl</span>
+<span class="ky">soc.intern@cybernova.eu</span>   : <span class="vl">$2b$12$7gHiJkLmNoPqRsTuVwXyAb.CdEfGhIjKl</span>
+<span class="ky">backup_agent</span>              : <span class="rd">N0vaB4ckup!2022</span>  <span class="yw">&lt;-- plaintext in config.bak</span>
+
+<span class="cm"># Partial network map</span>
+<span class="vl">10.0.12.0/24</span>  pentest lab
+<span class="vl">10.0.13.0/24</span>  SOC workstations
+<span class="vl">10.0.14.1</span>     main AD controller</div>
+
+            <p>As always, signing with my PGP key. Verify if you don't trust, I don't care either way.</p>
+
+            <div class="pgp-wrap">
+<span class="pgp-badge">PGP SIG</span><span class="pgp-hd">-----BEGIN PGP PUBLIC KEY BLOCK-----</span>
+Comment: k4gepro | k4ge.pro.dev@proton.me
+Version: GnuPG v2.2.41
+
+mQENBGMxQ2oBCAC5R9k4gepr0xDevIdentityBlock2022ForVerification
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+k4gepro-uid-identity: k4ge.pro.dev@proton.me
+Fingerprint: A0C3 9295 CF0D 3FDC 8734 EA97 BBBC 657E 8B4F A0D9
+BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+=xK4g
+<span class="pgp-hd">-----END PGP PUBLIC KEY BLOCK-----</span></div>
+
+            <p class="warn">⚠ Full dump not posted publicly. DM via escrow only. This is my last post — going dark after this.</p>
+
+            <div class="post-sig">— k4gepro &nbsp;|&nbsp; <em>"Ghosts don't leave footprints. Amateurs do."</em></div>
+          </div>
+          <div class="post-actions">
+            <span>↩ Reply</span>
+            <span>⚑ Report</span>
+            <span>✉ PM User</span>
+            <span>🔗 Quote</span>
+            <span>👍 +Rep</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reply 1 -->
+    <div class="post-card">
+      <div class="post-inner">
+        <div class="user-panel">
+          <div class="avatar green">R</div>
+          <div class="uname green">R3dX_h4ck</div>
+          <div class="stars">★★★☆☆</div>
+          <div class="urank">Senior Member</div>
+          <div class="ustats">
+            <div class="ustat-row"><span>Posts</span><span class="v">412</span></div>
+            <div class="ustat-row"><span>Joined</span><span class="v">2020-11</span></div>
+            <div class="ustat-row"><span>Rep</span><span class="vr">+89</span></div>
+          </div>
+        </div>
+        <div class="post-body">
+          <div class="post-topbar">
+            <span class="post-date">09-14-2022 &nbsp;·&nbsp; 04:12 AM</span>
+            <span class="post-num">#2</span>
+          </div>
+          <div class="post-text">
+            <p>PGP verified. Legit. k4gepro has been consistent for 18 months, no BS. That <span class="hl">backup_agent</span> plaintext is immediately usable.</p>
+            <p class="ok">+rep, clean drop as always.</p>
+          </div>
+          <div class="post-actions">
+            <span>↩ Reply</span>
+            <span>🔗 Quote</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reply 2 -->
+    <div class="post-card">
+      <div class="post-inner">
+        <div class="user-panel">
+          <div class="avatar blue">V</div>
+          <div class="uname blue">V01dC4t</div>
+          <div class="stars">★☆☆☆☆</div>
+          <div class="urank">Member</div>
+          <div class="ustats">
+            <div class="ustat-row"><span>Posts</span><span class="v">89</span></div>
+            <div class="ustat-row"><span>Joined</span><span class="v">2022-01</span></div>
+            <div class="ustat-row"><span>Rep</span><span class="v">+12</span></div>
+          </div>
+        </div>
+        <div class="post-body">
+          <div class="post-topbar">
+            <span class="post-date">09-14-2022 &nbsp;·&nbsp; 06:33 AM</span>
+            <span class="post-num">#3</span>
+          </div>
+          <div class="post-text">
+            <p>DM sent. Interested in the full AD controller access. Escrow ready. Hope you're not fully dark yet.</p>
+          </div>
+          <div class="post-actions">
+            <span>↩ Reply</span>
+            <span>🔗 Quote</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mod notice -->
+    <div class="mod-notice">
+      <span class="mod-badge">MOD</span>
+      <span>Posts <strong>#4 through #23</strong> removed following legal request (DMCA + NTD). Thread archived in read-only. Account <strong style="color:var(--red)">k4gepro</strong> suspended 2022-09-17. Contact staff for further inquiries.</span>
+    </div>
+
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="widget">
+      <div class="widget-title">Thread Stats</div>
+      <div class="stat-grid">
+        <div class="stat-box red"><div class="n">14.8k</div><div class="l">Views</div></div>
+        <div class="stat-box"><div class="n">23</div><div class="l">Replies</div></div>
+        <div class="stat-box"><div class="n">2022</div><div class="l">Year</div></div>
+        <div class="stat-box red"><div class="n">OFF</div><div class="l">Status</div></div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <div class="widget-title">Top Leakers</div>
+      <div class="user-list">
+        <div class="user-item">
+          <div class="user-dot" style="background:rgba(243,156,18,0.1);color:#f39c12;border:1px solid rgba(243,156,18,0.2)">I</div>
+          <div class="user-info"><div class="un" style="color:#f39c12">InferN0</div><div class="ur">+521 rep</div></div>
+        </div>
+        <div class="user-item" style="background:rgba(229,56,59,0.04);border-radius:6px">
+          <div class="user-dot" style="background:rgba(229,56,59,0.1);color:var(--red);border:1px solid rgba(229,56,59,0.25)">K</div>
+          <div class="user-info"><div class="un" style="color:var(--red)">k4gepro ★</div><div class="ur">+312 rep · SUSPENDED</div></div>
+        </div>
+        <div class="user-item">
+          <div class="user-dot" style="background:rgba(52,152,219,0.08);color:#3498db;border:1px solid rgba(52,152,219,0.2)">d</div>
+          <div class="user-info"><div class="un" style="color:#3498db">d4rkfl0w</div><div class="ur">+287 rep</div></div>
+        </div>
+        <div class="user-item">
+          <div class="user-dot" style="background:rgba(46,204,113,0.08);color:#2ecc71;border:1px solid rgba(46,204,113,0.2)">0</div>
+          <div class="user-info"><div class="un" style="color:#2ecc71">0xGh0ul</div><div class="ur">+203 rep</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="widget">
+      <div class="widget-title">Related Threads</div>
+      <div class="related-list">
+        <div class="related-item">
+          <span class="related-tag">LEAK</span>
+          <a href="#">NordVPN internal keys dump — 2022</a>
+        </div>
+        <div class="related-item">
+          <span class="related-tag">TOOL</span>
+          <a href="#">SQLi auto-scanner v3.1 — bypass WAF</a>
+        </div>
+        <div class="related-item">
+          <span class="related-tag">DB</span>
+          <a href="#">EU Healthcare consortium — 2.4M records</a>
+        </div>
+        <div class="related-item">
+          <span class="related-tag">CREDS</span>
+          <a href="#">Fortune 500 VPN combo list — fresh 2022</a>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<footer>
+  <div>BreachForums &nbsp;<span class="sep">·</span>&nbsp; Archived Thread &nbsp;<span class="sep">·</span>&nbsp; 2022 &nbsp;<span class="sep">·</span>&nbsp; <a href="#">Privacy</a> &nbsp;<span class="sep">·</span>&nbsp; <a href="#">Rules</a> &nbsp;<span class="sep">·</span>&nbsp; <a href="#">Contact Staff</a></div>
+  <div style="margin-top:6px;font-size:10px;color:#2a2a35">This page is a cached mirror for research and archival purposes only.</div>
+</footer>
+
+</body>
+</html>
